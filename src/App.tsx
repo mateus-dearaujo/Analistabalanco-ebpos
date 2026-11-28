@@ -115,10 +115,16 @@ export default function App() {
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const msg =
-          data && typeof data.error === 'string'
-            ? data.error
-            : `Erro no servidor ao analisar o documento (HTTP ${res.status}).`;
+        let msg = `Erro no servidor ao analisar o documento (HTTP ${res.status}).`;
+        if (data && typeof data.error === 'string') {
+          msg = data.error;
+        } else if (res.status === 413) {
+          msg =
+            'O arquivo PDF enviado excedeu o limite de tamanho da requisição (4,5 MB na Vercel). Converta ou reduza o PDF, ou envie os dados em Excel (.xlsx) / CSV.';
+        } else if (res.status === 504) {
+          msg =
+            'O tempo limite de processamento no servidor expirou (HTTP 504). Tente novamente ou utilize um arquivo menor.';
+        }
         throw new Error(msg);
       }
 
